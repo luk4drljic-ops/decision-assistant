@@ -1,0 +1,94 @@
+decision-assistant/
+│
+├── package.json
+├── .env.local
+OPENAI_API_KEY=OVDE_STAVI_SVOJ_API_KEY
+├── app/
+│   ├── page.tsx
+"use client";
+import { useState } from "react";
+
+export default function Home() {
+  const [form, setForm] = useState({
+    goal: "",
+    budget: "",
+    skill: "",
+    time: "",
+  });
+
+  const [result, setResult] = useState("");
+
+  const handleSubmit = async (e: any) => {
+    e.preventDefault();
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      body: JSON.stringify(form),
+    });
+    const data = await res.json();
+    setResult(data.result);
+  };
+
+  return (
+    <main className="min-h-screen flex flex-col items-center p-10 gap-4">
+      <h1 className="text-3xl font-bold">AI Decision Assistant</h1>
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3 w-80">
+        <input placeholder="Your Goal"
+          className="border p-2"
+          onChange={(e) => setForm({ ...form, goal: e.target.value })}
+        />
+        <input placeholder="Budget"
+          className="border p-2"
+          onChange={(e) => setForm({ ...form, budget: e.target.value })}
+        />
+        <input placeholder="Skill Level"
+          className="border p-2"
+          onChange={(e) => setForm({ ...form, skill: e.target.value })}
+        />
+        <input placeholder="Time per week"
+          className="border p-2"
+          onChange={(e) => setForm({ ...form, time: e.target.value })}
+        />
+        <button className="bg-black text-white p-2">
+          Generate
+        </button>
+      </form>
+
+      {result && (
+        <div className="mt-6 p-4 border w-full max-w-xl whitespace-pre-wrap">
+          {result}
+        </div>
+      )}
+    </main>
+  );
+}
+│   └── api/
+│       └── generate/
+│           └── route.ts
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
+
+export async function POST(req: Request) {
+  const { goal, budget, skill, time } = await req.json();
+
+  const prompt = `
+  You are an AI Decision Assistant.
+  User goal: ${goal}
+  Budget: ${budget}
+  Skill level: ${skill}
+  Time per week: ${time}
+  Generate a personalized AI tool stack and 30-day action plan.
+  `;
+
+  const completion = await openai.chat.completions.create({
+    model: "gpt-4o-mini",
+    messages: [{ role: "user", content: prompt }],
+  });
+
+  return Response.json({
+    result: completion.choices[0].message?.content,
+  });
+}

@@ -4,6 +4,7 @@ decision-assistant/
 ├── .env.local
 OPENAI_API_KEY=OVDE_STAVI_SVOJ_API_KEY
 ├── app/
+cd path\to\decision-assistant
 │   ├── page.tsx
 "use client";
 import { useState } from "react";
